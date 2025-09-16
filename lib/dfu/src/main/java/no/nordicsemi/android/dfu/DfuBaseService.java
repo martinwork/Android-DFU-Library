@@ -978,10 +978,18 @@ public abstract class DfuBaseService extends IntentService implements DfuProgres
 		public void onServiceChanged(@NonNull final BluetoothGatt gatt) {
 			if (mConnectionState != STATE_CONNECTING)
 				return;
+//			logi("Service Changed indication received");
+//			sendLogBroadcast(LOG_LEVEL_INFO, "Service Changed indication received");
+//			mConnectionState = STATE_CONNECTED;
+//			discoverServices(gatt);
+
+			mConnectionState = STATE_CONNECTED;
 			logi("Service Changed indication received");
 			sendLogBroadcast(LOG_LEVEL_INFO, "Service Changed indication received");
-			mConnectionState = STATE_CONNECTED;
-			discoverServices(gatt);
+			mHandler.postDelayed(() -> {
+				discoverServices(gatt);
+			}, 1000); // minimum 550
+
 		}
 
 		/**
