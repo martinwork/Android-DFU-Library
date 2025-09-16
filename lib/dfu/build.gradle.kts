@@ -29,40 +29,51 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+/* modified to remove libs dependencies for testing in
+ * https://github.com/microbit-foundation/microbit-android
+ */
+
 plugins {
-    // Kotlin is used only to build teh documentation using Dokka.
-    alias(libs.plugins.nordic.kotlin.android)
-    // https://github.com/NordicSemiconductor/Android-Gradle-Plugins/blob/main/plugins/src/main/kotlin/AndroidLibraryConventionPlugin.kt
-    alias(libs.plugins.nordic.library)
-    // https://github.com/NordicSemiconductor/Android-Gradle-Plugins/blob/main/plugins/src/main/kotlin/AndroidNexusRepositoryPlugin.kt
-    alias(libs.plugins.nordic.nexus.android)
+    id("com.android.library")
+//    // Kotlin is used only to build teh documentation using Dokka.
+//    alias(libs.plugins.nordic.kotlin.android)
+//    // https://github.com/NordicSemiconductor/Android-Gradle-Plugins/blob/main/plugins/src/main/kotlin/AndroidLibraryConventionPlugin.kt
+//    alias(libs.plugins.nordic.library)
+//    // https://github.com/NordicSemiconductor/Android-Gradle-Plugins/blob/main/plugins/src/main/kotlin/AndroidNexusRepositoryPlugin.kt
+//    alias(libs.plugins.nordic.nexus.android)
 }
 
 group = "no.nordicsemi.android"
 
-nordicNexusPublishing {
-    POM_ARTIFACT_ID = "dfu"
-    POM_NAME = "DFU Library for Android"
-    POM_DESCRIPTION = "Device Firmware Update library for Android"
-    POM_URL = "https://github.com/NordicSemiconductor/Android-DFU-Library"
+//nordicNexusPublishing {
+//    POM_ARTIFACT_ID = "dfu"
+//    POM_NAME = "DFU Library for Android"
+//    POM_DESCRIPTION = "Device Firmware Update library for Android"
+//    POM_URL = "https://github.com/NordicSemiconductor/Android-DFU-Library"
+//
+//    POM_SCM_URL = "https://github.com/NordicSemiconductor/Android-DFU-Library"
+//    POM_SCM_CONNECTION = "scm:git@github.com:NordicSemiconductor/Android-DFU-Library.git"
+//    POM_SCM_DEV_CONNECTION = "scm:git@github.com:NordicSemiconductor/Android-DFU-Library.git"
+//
+//    POM_DEVELOPER_ID = "mag"
+//    POM_DEVELOPER_NAME = "Mobile Applications Group"
+//    POM_DEVELOPER_EMAIL = "mag@nordicsemi.no"
+//}
 
-    POM_SCM_URL = "https://github.com/NordicSemiconductor/Android-DFU-Library"
-    POM_SCM_CONNECTION = "scm:git@github.com:NordicSemiconductor/Android-DFU-Library.git"
-    POM_SCM_DEV_CONNECTION = "scm:git@github.com:NordicSemiconductor/Android-DFU-Library.git"
-
-    POM_DEVELOPER_ID = "mag"
-    POM_DEVELOPER_NAME = "Mobile Applications Group"
-    POM_DEVELOPER_EMAIL = "mag@nordicsemi.no"
-}
-
-dokka {
-    dokkaSourceSets.named("main") {
-        includes.from("Module.md")
-    }
-}
+//dokka {
+//    dokkaSourceSets.named("main") {
+//        includes.from("Module.md")
+//    }
+//}
 
 android {
     namespace = "no.nordicsemi.android.dfu"
+
+    compileSdk = 35
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         minSdk = 18
@@ -72,16 +83,41 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                file("module-rules.pro")
+            )
+            // The consumer proguard files will be added to dependent projects.
+            consumerProguardFile("module-rules.pro")
+            // Add version name and code to the manifest.
+            buildConfigField("String", "VERSION_NAME", "\"2.9.0\"")
+            buildConfigField("String", "VERSION_CODE", "\"290\"")
+        }
+        debug {
+            isMinifyEnabled = false
+            // Add version name and code to the manifest.
+            buildConfigField("String", "VERSION_NAME", "\"debug\"")
+            buildConfigField("String", "VERSION_CODE", "\"290\"")
+        }
+    }
 }
 
 dependencies {
     //noinspection GradleDependency
     implementation("androidx.core:core:1.12.0") // Don't update: 1.13 increases minSdk to 19.
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.localbroadcastmanager)
+    implementation("androidx.annotation:annotation:1.9.1")
+    implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
+    implementation("com.google.code.gson:gson:2.11.0")
 
-    implementation(libs.gson)
+//    implementation(libs.androidx.annotation)
+//    implementation(libs.androidx.localbroadcastmanager)
+//
+//    implementation(libs.gson)
 
-    // Adds @hide annotation to exclude internal classes from the documentation.
-    dokkaPlugin("org.jetbrains.dokka:android-documentation-plugin:2.0.0")
+//    // Adds @hide annotation to exclude internal classes from the documentation.
+//    dokkaPlugin("org.jetbrains.dokka:android-documentation-plugin:2.0.0")
 }
